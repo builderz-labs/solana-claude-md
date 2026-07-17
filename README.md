@@ -328,6 +328,10 @@ Please open an issue to discuss significant changes before submitting a PR.
 
 ---
 
+## Support
+
+Built by [Builderz](https://builderz.dev) and maintained by [Nyk](https://nyk.dev). [Sponsor ongoing open-source maintenance](https://github.com/sponsors/0xNyk) or follow [@nykdotdev](https://x.com/nykdotdev).
+
 ## License
 
 MIT
