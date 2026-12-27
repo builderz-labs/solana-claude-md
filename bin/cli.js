@@ -77,6 +77,15 @@ function main() {
     process.exit(0);
   }
 
+  // Reject unknown options instead of silently installing every file.
+  const knownFlags = new Set(["--claude", "--backend", "--frontend", "--force", "--help", "-h"]);
+  const unknownFlags = args.filter((arg) => !knownFlags.has(arg));
+  if (unknownFlags.length > 0) {
+    console.error(`Unknown option: ${unknownFlags.join(", ")}`);
+    console.error("Run with --help to see the available options.");
+    process.exit(1);
+  }
+
   printBanner();
 
   // Handle flags
