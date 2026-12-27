@@ -2,14 +2,14 @@
 
 This file configures AI coding assistants for Solana program development. Follow these rules to produce secure, optimized, and correct code.
 
-## Modern Tooling (2025)
+## Modern Tooling (2026)
 
 **USE THESE - NOT OUTDATED ALTERNATIVES:**
 
 | Category | Modern (Use This) | Outdated (Avoid) |
 | -------- | ----------------- | ---------------- |
-| Program SDK | `pinocchio`, `solana-program` 2.x | `solana-program` 1.x |
-| Framework | Anchor 0.32+, Steel | Anchor < 0.30 |
+| Program SDK | `pinocchio` 0.12, `solana-program` 3.x | `solana-program` 1.x |
+| Framework | Anchor 1.x (stable), Steel | Anchor < 0.30 |
 | Unit Testing | Mollusk, LiteSVM | `solana-program-test` alone |
 | Local Dev | Surfpool | `solana-test-validator` alone |
 | Client SDK | `@solana/kit` (web3.js 2.0) | `@solana/web3.js` 1.x |
@@ -34,7 +34,7 @@ Uncomment and configure based on your project:
 
 1. **NEVER use deprecated crates:**
 
-   - `solana-program` < 2.0 → use `solana-program` 2.x or `pinocchio`
+   - `solana-program` < 2.0 → use `solana-program` 3.x or `pinocchio`
    - `solana-sdk` < 2.0 → use `solana-sdk` 2.x
    - `spl-token` < 5.0 → use `spl-token` 5.x or `spl-token-2022`
    - `@solana/web3.js` 1.x → use `@solana/kit` (web3.js 2.0)
@@ -176,6 +176,7 @@ pub fn process_instruction(
     let accounts_iter = &mut accounts.iter();
     let source = next_account_info(accounts_iter)?;
     let authority = next_account_info(accounts_iter)?;
+    let vault = next_account_info(accounts_iter)?;
 
     // 1. Owner check
     if source.owner != program_id {
@@ -309,19 +310,25 @@ fn test_integration() {
 ### Modern TypeScript Stack
 
 ```typescript
+import { createSolanaRpc, getBase64EncodedWireTransaction } from "@solana/kit";
 import {
-  createSolanaRpc,
-  sendAndConfirmTransaction,
-  getComputeUnitEstimate,
-} from "@solana/kit";
+  getSetComputeUnitLimitInstruction,
+  getSetComputeUnitPriceInstruction,
+} from "@solana-program/compute-budget";
+
+const rpc = createSolanaRpc("https://api.devnet.solana.com");
 
 // Always simulate first
-const simulation = await rpc.simulateTransaction(transaction);
-const estimatedCUs = simulation.value.unitsConsumed;
+const simulation = await rpc
+  .simulateTransaction(getBase64EncodedWireTransaction(transaction), {
+    encoding: "base64",
+  })
+  .send();
+const estimatedCUs = simulation.value.unitsConsumed ?? 200_000n;
 
 // Set CU limit to 1.2x estimate
 const computeBudgetIx = getSetComputeUnitLimitInstruction({
-  units: Math.ceil(estimatedCUs * 1.2),
+  units: Number((estimatedCUs * 120n) / 100n),
 });
 
 // Add priority fee during congestion
@@ -353,24 +360,41 @@ yarn add @solana/kit codama @codama/renderers-js @codama/nodes-from-anchor
 For high-priority or time-sensitive transactions:
 
 ```typescript
-import { ComputeBudgetProgram } from "@solana/web3.js";
+import {
+  createSolanaRpc,
+  getBase64EncodedWireTransaction,
+  prependTransactionMessageInstructions,
+} from "@solana/kit";
+import {
+  getSetComputeUnitLimitInstruction,
+  getSetComputeUnitPriceInstruction,
+} from "@solana-program/compute-budget";
+
+const rpc = createSolanaRpc("https://api.mainnet-beta.solana.com");
 
 // 1. Get accurate CU estimate via simulation
-const simulation = await connection.simulateTransaction(tx);
-const estimatedCUs = simulation.value.unitsConsumed || 200_000;
+const simulation = await rpc
+  .simulateTransaction(getBase64EncodedWireTransaction(transaction), {
+    encoding: "base64",
+  })
+  .send();
+const estimatedCUs = simulation.value.unitsConsumed ?? 200_000n;
 
 // 2. Set CU limit (slightly above estimate)
-const cuLimitIx = ComputeBudgetProgram.setComputeUnitLimit({
-  units: Math.ceil(estimatedCUs * 1.2),
+const cuLimitIx = getSetComputeUnitLimitInstruction({
+  units: Number((estimatedCUs * 120n) / 100n),
 });
 
 // 3. Set priority fee based on network conditions
-const priorityFeeIx = ComputeBudgetProgram.setComputeUnitPrice({
-  microLamports: 10_000, // Adjust based on congestion
+const priorityFeeIx = getSetComputeUnitPriceInstruction({
+  microLamports: 10_000n, // Adjust based on congestion
 });
 
-// 4. Add both instructions at the START of transaction
-tx.instructions = [cuLimitIx, priorityFeeIx, ...tx.instructions];
+// 4. Add both instructions at the START of the transaction message
+const transactionMessage = prependTransactionMessageInstructions(
+  [cuLimitIx, priorityFeeIx],
+  message,
+);
 ```
 
 **Advanced Options:**
@@ -399,21 +423,21 @@ tx.instructions = [cuLimitIx, priorityFeeIx, ...tx.instructions];
 ```toml
 # Cargo.toml
 [dependencies]
-anchor-lang = "0.32"      # Latest: 0.32.1
-solana-program = "3.0"    # SDK v3
-pinocchio = "0.10"        # Latest: 0.10.0
-steel = "4.0"             # Latest: 4.0.2
+anchor-lang = "1.2"       # Latest stable: 1.2.2 (2.0 is release-candidate only)
+solana-program = "3.0"    # 3.x line; newer major releases exist, check compatibility
+pinocchio = "0.12"        # Latest: 0.12.0
+steel = "4.0"             # Latest: 4.0.9
 
 [dev-dependencies]
-mollusk-svm = "0.7"       # Latest: 0.7.2
-litesvm = "0.6"           # Latest: 0.6.1
-trident-fuzz = "0.2"      # For fuzz testing
+mollusk-svm = "0.18"      # Latest: 0.18.1
+litesvm = "0.18"          # Latest: 0.18.5
+trident-fuzz = "0.12"     # Latest: 0.12.0, for fuzz testing
 ```
 
 ```
-Solana CLI: 3.1.0+ (via agave-install)
+Solana CLI: 4.x (Agave, via agave-install; latest release v4.5.2)
 Rust: 1.79.0+ (stable)
-Anchor CLI: 0.32.0+ (if using Anchor)
+Anchor CLI: 1.2+ (if using Anchor)
 ```
 
 **Block Limits:** 60M CUs per block (100M proposed)
@@ -588,7 +612,7 @@ pub struct Vault {
 use solana_program::account_info::AccountInfo;
 use solana_program::entrypoint;
 
-// CORRECT - modern (2025)
+// CORRECT - modern
 use pinocchio::account_info::AccountInfo;
 use pinocchio::entrypoint;
 // OR use Anchor

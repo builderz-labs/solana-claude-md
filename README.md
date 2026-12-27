@@ -90,7 +90,7 @@ Drop this into any Solana project for immediate safety improvements. The AI assi
 
 ### What It Does
 
-- Uses modern libraries (Pinocchio 0.10, `solana-program` 3.0, `@solana/kit`)
+- Uses modern libraries (Pinocchio 0.12, `solana-program` 3.x, `@solana/kit`)
 - Follows security best practices with explicit validation patterns
 - Chooses appropriate frameworks (Anchor vs Pinocchio vs Steel)
 - Tests properly with modern tools (Mollusk, LiteSVM, Trident)
@@ -120,7 +120,7 @@ Use this for comprehensive backend Solana development including smart contracts,
 
 | Domain | Capabilities |
 |--------|--------------|
-| **Programs** | Anchor 0.32, Pinocchio 0.10, Steel 4.0 with full code examples |
+| **Programs** | Anchor 1.x, Pinocchio 0.12, Steel 4.0 with full code examples |
 | **DeFi** | AMM curves (constant product, CLMM), vault accounting, oracle integration, lending protocols |
 | **NFTs** | Metaplex Core, compressed NFTs (cNFTs), royalty enforcement |
 | **Testing** | Mollusk unit tests, LiteSVM integration, Trident fuzzing |
@@ -166,9 +166,9 @@ Use this for beautiful, accessible Solana dApp interfaces with modern design pat
 
 | Technology | Version | Purpose |
 |------------|---------|---------|
-| Next.js | 15 | App Router, RSC, Server Actions |
+| Next.js | 16 | App Router, RSC, Server Actions |
 | React | 19 | Server Components, use() hook |
-| TypeScript | 5.x | Type safety |
+| TypeScript | 5.x / 7.x | Type safety |
 | Tailwind CSS | 4.0 | @theme directive, CSS-first config |
 | shadcn/ui | Latest | Radix primitives, CVA variants |
 | Framer Motion | Latest | Physics-based animations |
@@ -191,34 +191,34 @@ Use this for beautiful, accessible Solana dApp interfaces with modern design pat
 
 ```bash
 # CLI Tools
-Solana CLI: 3.1.0+ (via agave-install)
+Solana CLI: 4.x (Agave, via agave-install)
 Rust: 1.79.0+
-Anchor CLI: 0.32.0+ (if using Anchor)
+Anchor CLI: 1.2+ (if using Anchor)
 ```
 
 ```toml
-# Cargo.toml (January 2026)
+# Cargo.toml (December 2026)
 [dependencies]
-anchor-lang = "0.32"      # If using Anchor
+anchor-lang = "1.2"       # If using Anchor
 solana-program = "3.0"    # Or pinocchio for performance
-pinocchio = "0.10"        # Zero-copy, minimal CUs
+pinocchio = "0.12"        # Zero-copy, minimal CUs
 steel = "4.0"             # Native with better DX
 
 [dev-dependencies]
-mollusk-svm = "0.7"       # Fast unit testing
-litesvm = "0.6"           # Integration testing
-trident-fuzz = "0.2"      # Fuzz testing
+mollusk-svm = "0.18"      # Fast unit testing
+litesvm = "0.18"          # Integration testing
+trident-fuzz = "0.12"     # Fuzz testing
 ```
 
 ### Frontend Development
 
 ```json
-// package.json (January 2026)
+// package.json (December 2026)
 {
   "dependencies": {
-    "next": "^15.0.0",
+    "next": "^16.0.0",
     "react": "^19.0.0",
-    "@solana/kit": "^2.0.0",
+    "@solana/kit": "^8.0.0",
     "@solana/wallet-adapter-react": "^0.15.0",
     "tailwindcss": "^4.0.0",
     "framer-motion": "^11.0.0",
